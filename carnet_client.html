@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Mon Carnet Clients</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8fafc;padding:15px}.top{background:#0f172a;color:#fff;padding:20px;border-radius:12px;text-align:center}input,select{padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:8px;width:100%}button{border:0;padding:12px;border-radius:8px;cursor:pointer;font-weight:bold}.card{background:#fff;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}.green{background:#25D366;color:#fff}.blue{background:#2563eb;color:#fff}.red{background:#ef4444;color:#fff}.orange{background:#ea580c;color:#fff}.badge{padding:4px 10px;border-radius:20px;font-size:12px;color:#fff}</style>
+</head><body>
+<div class="top"><h1>📒 Mon Carnet Clients PRO</h1><p id="stats">0 client(s)</p><p style="font-size:13px;color:#cbd5e1">Ne partage ce fichier avec personne, c'est ton argent.</p></div>
+
+<div class="card"><h3>➕ Nouveau Client</h3>
+<input id="nomPatron" placeholder="Nom du patron ex: Awa">
+<input id="nomBoutique" placeholder="Nom boutique / resto / hôtel ex: Boutique Belle">
+<select id="typeClient"><option>Boutique</option><option>Resto</option><option>Hôtel</option></select>
+<input id="telClient" placeholder="Numéro WhatsApp ex: 22996123456">
+<input id="projetFirebase" placeholder="Nom projet Firebase ex: boutique-belle">
+<input id="lienSite" placeholder="Lien Netlify ex: https://boutique-belle.netlify.app">
+<input id="mdpClient" placeholder="Mot de passe patron ex: 1234">
+<input id="prixVendu" type="number" placeholder="Prix vendu ex: 60000">
+<input id="montantPaye" type="number" placeholder="Déjà payé ex: 30000">
+<input id="noteClient" placeholder="Note ex: Veut ajouter livraison">
+<button class="orange" style="width:100%" onclick="ajouterClient()">💾 Sauvegarder ce client</button>
+</div>
+
+<div id="liste"></div>
+
+<script>
+let clients = JSON.parse(localStorage.getItem('mes_clients_pro')||'[]');
+function sauver(){localStorage.setItem('mes_clients_pro',JSON.stringify(clients)); afficher();}
+function ajouterClient(){
+let c={patron:nomPatron.value, boutique:nomBoutique.value, type:typeClient.value, tel:telClient.value, projet:projetFirebase.value, lien:lienSite.value, mdp:mdpClient.value, prix:+prixVendu.value||0, paye:+montantPaye.value||0, note:noteClient.value, date:new Date().toLocaleDateString('fr-FR')};
+if(!c.patron||!c.boutique) return alert('Mets au moins nom patron et nom boutique');
+clients.push(c); nomPatron.value=nomBoutique.value=telClient.value=projetFirebase.value=lienSite.value=mdpClient.value=prixVendu.value=montantPaye.value=noteClient.value=''; sauver(); alert('Client sauvegardé !');
+}
+function supprimer(i){if(confirm('Supprimer '+clients[i].boutique+' ?')){clients.splice(i,1); sauver();}}
+function afficher(){
+let totalVendu=clients.reduce((s,c)=>s+c.prix,0); let totalPaye=clients.reduce((s,c)=>s+c.paye,0); let totalReste=totalVendu-totalPaye;
+stats.innerText=`${clients.length} client(s) • Vendu: ${totalVendu} FCFA • Reçu: ${totalPaye} FCFA • Reste à recevoir: ${totalReste} FCFA`;
+let h=""; clients.forEach((c,i)=>{
+let reste=c.prix-c.paye; let couleur=reste==0?"#22c55e":"#ef4444"; let statut=reste==0?"✅ PAYÉ":"⏳ RESTE "+reste+" FCFA";
+h+=`<div class="card"><div style="display:flex;justify-content:space-between"><b>${c.boutique}</b><span class="badge" style="background:${couleur}">${statut}</span></div><p>👤 ${c.patron} • ${c.type} • ${c.date}</p><p>📞 ${c.tel}</p><p>🔥 Firebase: <b>${c.projet}</b></p><p>🔑 Mot de passe: <b>${c.mdp}</b></p><p>📝 ${c.note||''}</p><p>💰 ${c.paye} / ${c.prix} FCFA</p><div style="display:flex;gap:5px;margin-top:10px"><button class="green" onclick="window.open('https://wa.me/${c.tel}?text=${encodeURIComponent('Bonjour '+c.patron+' , voici ton site: '+c.lien+' Mot de passe: '+c.mdp)}')">💬 WhatsApp</button><button class="blue" onclick="window.open('${c.lien}')">🌐 Voir son site</button><button class="red" onclick="supprimer(${i})">🗑️</button></div></div>`;
+}); liste.innerHTML=h||"<p style='text-align:center;color:#888;margin-top:20px'>Aucun client pour l'instant. Ajoute ton premier client !</p>";
+}
+afficher();
+</script></body></html><!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Mon Carnet Clients</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8fafc;padding:15px}.top{background:#0f172a;color:#fff;padding:20px;border-radius:12px;text-align:center}input,select{padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:8px;width:100%}button{border:0;padding:12px;border-radius:8px;cursor:pointer;font-weight:bold}.card{background:#fff;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}.green{background:#25D366;color:#fff}.blue{background:#2563eb;color:#fff}.red{background:#ef4444;color:#fff}.orange{background:#ea580c;color:#fff}.badge{padding:4px 10px;border-radius:20px;font-size:12px;color:#fff}</style>
+</head><body>
+<div class="top"><h1>📒 Mon Carnet Clients PRO</h1><p id="stats">0 client(s)</p><p style="font-size:13px;color:#cbd5e1">Ne partage ce fichier avec personne, c'est ton argent.</p></div>
+
+<div class="card"><h3>➕ Nouveau Client</h3>
+<input id="nomPatron" placeholder="Nom du patron ex: Awa">
+<input id="nomBoutique" placeholder="Nom boutique / resto / hôtel ex: Boutique Belle">
+<select id="typeClient"><option>Boutique</option><option>Resto</option><option>Hôtel</option></select>
+<input id="telClient" placeholder="Numéro WhatsApp ex: 22996123456">
+<input id="projetFirebase" placeholder="Nom projet Firebase ex: boutique-belle">
+<input id="lienSite" placeholder="Lien Netlify ex: https://boutique-belle.netlify.app">
+<input id="mdpClient" placeholder="Mot de passe patron ex: 1234">
+<input id="prixVendu" type="number" placeholder="Prix vendu ex: 60000">
+<input id="montantPaye" type="number" placeholder="Déjà payé ex: 30000">
+<input id="noteClient" placeholder="Note ex: Veut ajouter livraison">
+<button class="orange" style="width:100%" onclick="ajouterClient()">💾 Sauvegarder ce client</button>
+</div>
+
+<div id="liste"></div>
+
+<script>
+let clients = JSON.parse(localStorage.getItem('mes_clients_pro')||'[]');
+function sauver(){localStorage.setItem('mes_clients_pro',JSON.stringify(clients)); afficher();}
+function ajouterClient(){
+let c={patron:nomPatron.value, boutique:nomBoutique.value, type:typeClient.value, tel:telClient.value, projet:projetFirebase.value, lien:lienSite.value, mdp:mdpClient.value, prix:+prixVendu.value||0, paye:+montantPaye.value||0, note:noteClient.value, date:new Date().toLocaleDateString('fr-FR')};
+if(!c.patron||!c.boutique) return alert('Mets au moins nom patron et nom boutique');
+clients.push(c); nomPatron.value=nomBoutique.value=telClient.value=projetFirebase.value=lienSite.value=mdpClient.value=prixVendu.value=montantPaye.value=noteClient.value=''; sauver(); alert('Client sauvegardé !');
+}
+function supprimer(i){if(confirm('Supprimer '+clients[i].boutique+' ?')){clients.splice(i,1); sauver();}}
+function afficher(){
+let totalVendu=clients.reduce((s,c)=>s+c.prix,0); let totalPaye=clients.reduce((s,c)=>s+c.paye,0); let totalReste=totalVendu-totalPaye;
+stats.innerText=`${clients.length} client(s) • Vendu: ${totalVendu} FCFA • Reçu: ${totalPaye} FCFA • Reste à recevoir: ${totalReste} FCFA`;
+let h=""; clients.forEach((c,i)=>{
+let reste=c.prix-c.paye; let couleur=reste==0?"#22c55e":"#ef4444"; let statut=reste==0?"✅ PAYÉ":"⏳ RESTE "+reste+" FCFA";
+h+=`<div class="card"><div style="display:flex;justify-content:space-between"><b>${c.boutique}</b><span class="badge" style="background:${couleur}">${statut}</span></div><p>👤 ${c.patron} • ${c.type} • ${c.date}</p><p>📞 ${c.tel}</p><p>🔥 Firebase: <b>${c.projet}</b></p><p>🔑 Mot de passe: <b>${c.mdp}</b></p><p>📝 ${c.note||''}</p><p>💰 ${c.paye} / ${c.prix} FCFA</p><div style="display:flex;gap:5px;margin-top:10px"><button class="green" onclick="window.open('https://wa.me/${c.tel}?text=${encodeURIComponent('Bonjour '+c.patron+' , voici ton site: '+c.lien+' Mot de passe: '+c.mdp)}')">💬 WhatsApp</button><button class="blue" onclick="window.open('${c.lien}')">🌐 Voir son site</button><button class="red" onclick="supprimer(${i})">🗑️</button></div></div>`;
+}); liste.innerHTML=h||"<p style='text-align:center;color:#888;margin-top:20px'>Aucun client pour l'instant. Ajoute ton premier client !</p>";
+}
+afficher();
+</script></body></html><!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Mon Carnet Clients</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8fafc;padding:15px}.top{background:#0f172a;color:#fff;padding:20px;border-radius:12px;text-align:center}input,select{padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:8px;width:100%}button{border:0;padding:12px;border-radius:8px;cursor:pointer;font-weight:bold}.card{background:#fff;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}.green{background:#25D366;color:#fff}.blue{background:#2563eb;color:#fff}.red{background:#ef4444;color:#fff}.orange{background:#ea580c;color:#fff}.badge{padding:4px 10px;border-radius:20px;font-size:12px;color:#fff}</style>
+</head><body>
+<div class="top"><h1>📒 Mon Carnet Clients PRO</h1><p id="stats">0 client(s)</p><p style="font-size:13px;color:#cbd5e1">Ne partage ce fichier avec personne, c'est ton argent.</p></div>
+
+<div class="card"><h3>➕ Nouveau Client</h3>
+<input id="nomPatron" placeholder="Nom du patron ex: Awa">
+<input id="nomBoutique" placeholder="Nom boutique / resto / hôtel ex: Boutique Belle">
+<select id="typeClient"><option>Boutique</option><option>Resto</option><option>Hôtel</option></select>
+<input id="telClient" placeholder="Numéro WhatsApp ex: 22996123456">
+<input id="projetFirebase" placeholder="Nom projet Firebase ex: boutique-belle">
+<input id="lienSite" placeholder="Lien Netlify ex: https://boutique-belle.netlify.app">
+<input id="mdpClient" placeholder="Mot de passe patron ex: 1234">
+<input id="prixVendu" type="number" placeholder="Prix vendu ex: 60000">
+<input id="montantPaye" type="number" placeholder="Déjà payé ex: 30000">
+<input id="noteClient" placeholder="Note ex: Veut ajouter livraison">
+<button class="orange" style="width:100%" onclick="ajouterClient()">💾 Sauvegarder ce client</button>
+</div>
+
+<div id="liste"></div>
+
+<script>
+let clients = JSON.parse(localStorage.getItem('mes_clients_pro')||'[]');
+function sauver(){localStorage.setItem('mes_clients_pro',JSON.stringify(clients)); afficher();}
+function ajouterClient(){
+let c={patron:nomPatron.value, boutique:nomBoutique.value, type:typeClient.value, tel:telClient.value, projet:projetFirebase.value, lien:lienSite.value, mdp:mdpClient.value, prix:+prixVendu.value||0, paye:+montantPaye.value||0, note:noteClient.value, date:new Date().toLocaleDateString('fr-FR')};
+if(!c.patron||!c.boutique) return alert('Mets au moins nom patron et nom boutique');
+clients.push(c); nomPatron.value=nomBoutique.value=telClient.value=projetFirebase.value=lienSite.value=mdpClient.value=prixVendu.value=montantPaye.value=noteClient.value=''; sauver(); alert('Client sauvegardé !');
+}
+function supprimer(i){if(confirm('Supprimer '+clients[i].boutique+' ?')){clients.splice(i,1); sauver();}}
+function afficher(){
+let totalVendu=clients.reduce((s,c)=>s+c.prix,0); let totalPaye=clients.reduce((s,c)=>s+c.paye,0); let totalReste=totalVendu-totalPaye;
+stats.innerText=`${clients.length} client(s) • Vendu: ${totalVendu} FCFA • Reçu: ${totalPaye} FCFA • Reste à recevoir: ${totalReste} FCFA`;
+let h=""; clients.forEach((c,i)=>{
+let reste=c.prix-c.paye; let couleur=reste==0?"#22c55e":"#ef4444"; let statut=reste==0?"✅ PAYÉ":"⏳ RESTE "+reste+" FCFA";
+h+=`<div class="card"><div style="display:flex;justify-content:space-between"><b>${c.boutique}</b><span class="badge" style="background:${couleur}">${statut}</span></div><p>👤 ${c.patron} • ${c.type} • ${c.date}</p><p>📞 ${c.tel}</p><p>🔥 Firebase: <b>${c.projet}</b></p><p>🔑 Mot de passe: <b>${c.mdp}</b></p><p>📝 ${c.note||''}</p><p>💰 ${c.paye} / ${c.prix} FCFA</p><div style="display:flex;gap:5px;margin-top:10px"><button class="green" onclick="window.open('https://wa.me/${c.tel}?text=${encodeURIComponent('Bonjour '+c.patron+' , voici ton site: '+c.lien+' Mot de passe: '+c.mdp)}')">💬 WhatsApp</button><button class="blue" onclick="window.open('${c.lien}')">🌐 Voir son site</button><button class="red" onclick="supprimer(${i})">🗑️</button></div></div>`;
+}); liste.innerHTML=h||"<p style='text-align:center;color:#888;margin-top:20px'>Aucun client pour l'instant. Ajoute ton premier client !</p>";
+}
+afficher();
+</script></body></html>
